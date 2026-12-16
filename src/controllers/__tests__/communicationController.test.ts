@@ -15,6 +15,8 @@ import {
   mockLollipopApiClient
 } from "../../__mocks__/lollipop";
 import * as TE from "fp-ts/TaskEither";
+import * as E from "fp-ts/Either";
+import * as thirdPartyServiceClient from "../../clients/third-party-service-client";
 import * as lollipopUtils from "../../utils/lollipop";
 import { aThirdPartyPrecondition } from "../../__mocks__/third-party";
 import { Ulid } from "@pagopa/ts-commons/lib/strings";
@@ -350,21 +352,14 @@ describe("CommunicationController#getThirdPartyAttachment", () => {
   });
 
   const anAttachmentUrl = "an/Attachment/url/";
-
-  const anAttachmentIdx = 0;
+  const anAttachmentRequestPath =
+    `/third-party-messages/${aValidMessageId}/attachments/${anAttachmentUrl}`;
 
   const buffer = Buffer.from(base64File);
 
-  it("should call the getThirdPartyAttachment on the CommunicationController with valid values with no query params", async () => {
+  it("should fetch the message and its attachment list before downloading an attachment", async () => {
     const req = mockReq();
-
-    mockGetThirdPartyMessageFnApp.mockReturnValue(
-      TE.of(proxyThirdPartyMessageResponse)
-    );
-
-    mockGetThirdPartyAttachment.mockReturnValue(
-      Promise.resolve(ResponseSuccessOctet(buffer))
-    );
+    req.originalUrl = anAttachmentRequestPath;
 
     req.user = mockedUser;
     req.params = {
@@ -372,29 +367,83 @@ describe("CommunicationController#getThirdPartyAttachment", () => {
       attachment_url: anAttachmentUrl
     };
 
-    const controller = new CommunicationController(
-      newMessageService,
-      mockLollipopApiClient
+    const thirdPartyMessageId = "provider-message-id";
+    const getMessage = jest.fn().mockResolvedValue(
+      E.right({
+        status: 200,
+        value: {
+          message: {
+            ...proxyThirdPartyMessageResponse,
+            id: aValidMessageId,
+            fiscal_code: mockedUser.fiscal_code,
+            content: {
+              ...proxyThirdPartyMessageResponse.content,
+              third_party_data: {
+                id: thirdPartyMessageId,
+                configuration_id: aConfigurationId,
+                has_attachments: true
+              }
+            }
+          }
+        }
+      })
     );
-
-    const response = await controller.getRemoteContentAttachment(req);
-
-    expect(mockGetThirdPartyAttachment).toHaveBeenCalledWith(
-      proxyThirdPartyMessageResponse,
-      req.params.attachment_url,
-      aRemoteContentConfigurationWithBothEnv,
-      undefined // we expect lollipopLocals to be undefined because lollipop is disabled here
+    const getMessageDetails = jest.fn().mockResolvedValue(
+      E.right({
+        status: 200,
+        value: { attachments: [{ id: "document", url: anAttachmentUrl }] }
+      })
     );
+    const pdf = Buffer.from(base64File, "base64");
+    const downloadAttachment = jest.fn().mockResolvedValue(
+      E.right({ status: 200, value: pdf })
+    );
+    const clientSpy = jest
+      .spyOn(thirdPartyServiceClient, "getThirdPartyServiceClient")
+      .mockReturnValue(() => ({
+        getThirdPartyMessageDetails: getMessageDetails,
+        getThirdPartyMessageAttachment: downloadAttachment,
+        getThirdPartyMessagePrecondition: jest.fn()
+      }));
 
-    expect(response).toEqual({
-      apply: expect.any(Function),
-      kind: "IResponseSuccessOctet",
-      value: buffer
-    });
+    try {
+      const service = new NewMessagesService({
+        getMessage,
+        getMessagesByUser: jest.fn(),
+        upsertMessageStatusAttributes: jest.fn(),
+        getRCConfiguration: jest.fn().mockResolvedValue(
+          E.right({ status: 200, value: aRemoteContentConfigurationWithBothEnv })
+        )
+      });
+      const controller = new CommunicationController(service, mockLollipopApiClient);
+
+      const response = await controller.getRemoteContentAttachment(req);
+
+      expect(getMessage).toHaveBeenCalledWith({
+        fiscal_code: mockedUser.fiscal_code,
+        id: aValidMessageId
+      });
+      expect(getMessageDetails).toHaveBeenCalledWith({ id: thirdPartyMessageId });
+      expect(downloadAttachment).toHaveBeenCalledWith({
+        id: thirdPartyMessageId,
+        attachment_url: anAttachmentUrl
+      });
+      expect(getMessage.mock.invocationCallOrder[0]).toBeLessThan(
+        getMessageDetails.mock.invocationCallOrder[0]
+      );
+      expect(getMessageDetails.mock.invocationCallOrder[0]).toBeLessThan(
+        downloadAttachment.mock.invocationCallOrder[0]
+      );
+      expect(response).toMatchObject({ kind: "IResponseSuccessOctet", value: pdf });
+    } finally {
+      clientSpy.mockRestore();
+    }
   });
 
-  it("should call the getThirdPartyAttachment on the CommunicationController with valid values and transfer query params", async () => {
+  it("should preserve the query as issued when identifying an attachment", async () => {
     const req = mockReq();
+    const query = "?attachmentIdx=0&name=an+attachment";
+    req.originalUrl = `${anAttachmentRequestPath}${query}`;
 
     mockGetThirdPartyMessageFnApp.mockReturnValue(
       TE.of(proxyThirdPartyMessageResponse)
@@ -409,10 +458,6 @@ describe("CommunicationController#getThirdPartyAttachment", () => {
       id: aValidMessageId,
       attachment_url: anAttachmentUrl
     };
-    req.query = {
-      attachmentIdx: anAttachmentIdx
-    };
-
     const controller = new CommunicationController(
       newMessageService,
       mockLollipopApiClient
@@ -422,7 +467,7 @@ describe("CommunicationController#getThirdPartyAttachment", () => {
 
     expect(mockGetThirdPartyAttachment).toHaveBeenCalledWith(
       proxyThirdPartyMessageResponse,
-      `${req.params.attachment_url}?attachmentIdx=${anAttachmentIdx}`,
+      `${anAttachmentUrl}${query}`,
       aRemoteContentConfigurationWithBothEnv,
       undefined // we expect lollipopLocals to be undefined because lollipop is disabled here
     );
