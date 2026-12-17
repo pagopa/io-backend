@@ -1,5 +1,11 @@
 # @pagopa/io-backend
 
+## 21.2.1
+
+### Patch Changes
+
+- d1275d0: Verify attachment_url ownership
+
 ## 21.2.0
 
 ### Minor Changes
