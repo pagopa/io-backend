@@ -1,5 +1,11 @@
 # @pagopa/io-backend
 
+## 21.2.3
+
+### Patch Changes
+
+- 7794a4b: Fix attachment_ur ownership check for SEND
+
 ## 21.2.2
 
 ### Patch Changes

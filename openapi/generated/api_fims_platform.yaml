@@ -1,6 +1,6 @@
 openapi: 3.0.1
 info:
-  version: 21.2.2
+  version: 21.2.3
   title: IO FIMS - Backend API
 servers:
   - url: https://api-app.io.pagopa.it/api/fims/v1
