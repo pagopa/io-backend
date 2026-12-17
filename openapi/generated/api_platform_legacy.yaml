@@ -12,7 +12,7 @@ info:
 
     Redirect and getServerInfo are the only endpoints that will be exposed
     without any base path.
-  version: 21.2.2
+  version: 21.2.3
 servers:
   - url: https://localhost/api/platform-legacy
 paths:
