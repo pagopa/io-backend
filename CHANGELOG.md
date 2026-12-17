@@ -1,5 +1,11 @@
 # @pagopa/io-backend
 
+## 21.2.2
+
+### Patch Changes
+
+- 86c9655: Revert the remote content attachment ownership check.
+
 ## 21.2.1
 
 ### Patch Changes
