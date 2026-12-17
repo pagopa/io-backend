@@ -49,10 +49,7 @@ import { ThirdPartyMessagePrecondition } from "../../generated/communication/Thi
 import { ThirdPartyMessageWithContent } from "../../generated/communication/ThirdPartyMessageWithContent";
 import { GetMessageParameters } from "../../generated/parameters/GetMessageParameters";
 import { GetMessagesParameters } from "../../generated/parameters/GetMessagesParameters";
-import {
-  ThirdPartyMessage,
-  ThirdPartyMessageDetails
-} from "../../generated/third-party-service/ThirdPartyMessage";
+import { ThirdPartyMessage } from "../../generated/third-party-service/ThirdPartyMessage";
 import {
   Fetch,
   getThirdPartyServiceClient
@@ -81,6 +78,22 @@ const ERROR_MESSAGE_500 = "Third Party Service failed with code 500";
 const ERROR_MESSAGE_503 =
   "Third Party Service unavailable with code 503, please retry later";
 const ERROR_MESSAGE_400 = "Bad request";
+
+const normalizeAttachmentReference = (reference: string): string =>
+  reference.replace(/^\/+/, "");
+
+const findAttachmentReference = (
+  attachments: ThirdPartyMessage["attachments"],
+  requested: NonEmptyString
+): NonEmptyString | undefined => {
+  const normalizedRequest = normalizeAttachmentReference(requested);
+  return attachments
+    ?.map(({ url }) => normalizeAttachmentReference(url))
+    .find(
+      (reference): reference is NonEmptyString =>
+        reference === normalizedRequest && NonEmptyString.is(reference)
+    );
+};
 
 export const MessageWithThirdPartyData = t.intersection([
   CreatedMessageWithContent,
@@ -291,6 +304,9 @@ export default class NewMessagesService {
           remoteContentConfiguration,
           lollipopLocals
         ),
+        TE.chainW((response) =>
+          this.validateThirdPartyMessageResponse(message, response)
+        ),
         TE.map((thirdPartyMessage) => ({
           ...message,
           third_party_message: thirdPartyMessage
@@ -320,11 +336,32 @@ export default class NewMessagesService {
   > =>
     pipe(
       pipe(
-        this.getThirdPartyAttachmentFromThirdPartyService(
+        this.getThirdPartyMessageFromThirdPartyService(
           message,
-          attachmentUrl,
           remoteContentConfiguration,
           lollipopLocals
+        ),
+        TE.chainW((response) =>
+          pipe(
+            message.sender_service_id === PN_SERVICE_ID ||
+              message.content.third_party_data.has_attachments
+              ? findAttachmentReference(response.attachments, attachmentUrl)
+              : undefined,
+            TE.fromNullable(
+              ResponseErrorNotFound(
+                "Not found",
+                "Attachment not found for this message"
+              )
+            ),
+            TE.chainW((url) =>
+              this.getThirdPartyAttachmentFromThirdPartyService(
+                message,
+                url,
+                remoteContentConfiguration,
+                lollipopLocals
+              )
+            )
+          )
         )
       ),
       TE.filterOrElseW(getIsFileTypeForTypes(ALLOWED_TYPES), () =>
@@ -550,8 +587,7 @@ export default class NewMessagesService {
     | IResponseErrorValidation
     | IResponseErrorForbiddenNotAuthorized
     | IResponseErrorNotFound
-    | IResponseErrorTooManyRequests
-    | IResponseErrorBadGateway,
+    | IResponseErrorTooManyRequests,
     ThirdPartyMessage
   > =>
     pipe(
@@ -612,9 +648,6 @@ export default class NewMessagesService {
                   return ResponseErrorStatusNotDefinedInSpec(response);
               }
             })
-          ),
-          TE.chainW((response) =>
-            this.validateThirdPartyMessageResponse(message, response)
           )
         )
       )
@@ -622,7 +655,7 @@ export default class NewMessagesService {
 
   private readonly validateThirdPartyMessageResponse = (
     message: MessageWithThirdPartyData,
-    response: ThirdPartyMessageDetails
+    response: ThirdPartyMessage
   ): TE.TaskEither<IResponseErrorBadGateway, ThirdPartyMessage> => {
     // PN does not need this validation because it is managed in a different way with different specs
     if (message.sender_service_id === PN_SERVICE_ID) {
