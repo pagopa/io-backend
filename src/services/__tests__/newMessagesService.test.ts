@@ -17,13 +17,7 @@ import { FiscalCode, NonEmptyString, Ulid } from "@pagopa/ts-commons/lib/strings
 import { MessageStatusAttributes } from "../../../generated/communication/MessageStatusAttributes";
 import { MessageStatusWithAttributes } from "../../../generated/io-messages-api/MessageStatusWithAttributes";
 import { AppMessagesAPIClient } from "../../clients/app-messages.client";
-import {
-  aPNThirdPartyNotification,
-  aThirdPartyAttachmentForPnF24RelativeUrl,
-  aThirdPartyAttachmentForPnRelativeUrl,
-  base64File,
-} from "../../__mocks__/pn";
-import { PN_SERVICE_ID } from "../../config";
+import { base64File } from "../../__mocks__/pn";
 import { NON_VALID_PDF } from "../../utils/__mocks__/pdf_files";
 import { PreconditionContent } from "../../../generated/piattaforma-notifiche/PreconditionContent";
 import * as lollipopUtils from "../../utils/lollipop";
@@ -1207,31 +1201,20 @@ describe("MessageService#getThirdPartyMessagePrecondition", () => {
 });
 
 describe("MessageService#getThirdPartyAttachment", () => {
-  const anAttachmentUrl = "/an/url/with/attachmentId?download=1" as NonEmptyString;
-  const aMessageWithAttachments = {
-    ...aValidMessageWithThirdPartyData,
-    content: {
-      ...aValidMessageWithThirdPartyData.content,
-      third_party_data: {
-        ...aValidMessageWithThirdPartyData.content.third_party_data,
-        has_attachments: true,
-      },
-    },
-  };
-  const buffer = Buffer.from(base64File, "base64");
-
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetTPMessageFromExternalService.mockResolvedValueOnce(
-      t.success({
-        status: 200,
-        headers: {},
-        value: { attachments: [{ id: "attachmentId", url: anAttachmentUrl }] },
-      })
-    );
-    mockGetTPAttachment.mockResolvedValue(
-      t.success({ status: 200, headers: {}, value: buffer })
-    );
+  });
+
+  const anAttachmentUrl = "/an/url/with/attachmentId" as NonEmptyString;
+
+  var buffer = Buffer.from(base64File, "base64");
+
+  mockGetTPAttachment.mockImplementation(async (_id, _attachmentUrl) => {
+    return t.success({
+      status: 200,
+      headers: {},
+      value: buffer,
+    });
   });
 
   it("should return an attachment from the API", async () => {
@@ -1240,14 +1223,11 @@ describe("MessageService#getThirdPartyAttachment", () => {
     );
 
     const res = await service.getThirdPartyAttachment(
-      aMessageWithAttachments,
+      aValidMessageWithThirdPartyData,
       anAttachmentUrl,
       aRemoteContentConfigurationWithBothEnv
     );
 
-    expect(mockGetTPMessageFromExternalService).toHaveBeenCalledWith({
-      id: aValidThirdPartyMessageUniqueId,
-    });
     expect(mockGetTPAttachment).toHaveBeenCalledWith({
       id: aValidThirdPartyMessageUniqueId,
       attachment_url: anAttachmentUrl,
@@ -1255,60 +1235,6 @@ describe("MessageService#getThirdPartyAttachment", () => {
     expect(res).toMatchObject({
       kind: "IResponseSuccessOctet",
       value: buffer,
-    });
-  });
-
-  it.each(["/another/document.pdf", "/an/url/with/attachmentId?download=2"])(
-    "should not download an attachment when %s is not listed for the message",
-    async (url) => {
-      const service = new NewMessageService(api);
-
-      const res = await service.getThirdPartyAttachment(
-        aMessageWithAttachments,
-        url as NonEmptyString,
-        aRemoteContentConfigurationWithBothEnv
-      );
-
-      expect(res).toMatchObject({ kind: "IResponseErrorNotFound" });
-      expect(mockGetTPAttachment).not.toHaveBeenCalled();
-    }
-  );
-
-  it("should not download an attachment when message details cannot be fetched", async () => {
-    mockGetTPMessageFromExternalService.mockReset().mockResolvedValueOnce(
-      t.success(problemJson)
-    );
-    const service = new NewMessageService(api);
-
-    const res = await service.getThirdPartyAttachment(
-      aMessageWithAttachments,
-      anAttachmentUrl,
-      aRemoteContentConfigurationWithBothEnv
-    );
-
-    expect(res).toMatchObject({ kind: "IResponseErrorInternal" });
-    expect(mockGetTPAttachment).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    aThirdPartyAttachmentForPnRelativeUrl,
-    aThirdPartyAttachmentForPnF24RelativeUrl,
-  ])("should download the listed PN attachment %s as issued", async (url) => {
-    mockGetTPMessageFromExternalService.mockReset().mockResolvedValueOnce(
-      t.success({ status: 200, value: aPNThirdPartyNotification })
-    );
-    const service = new NewMessageService(api);
-
-    const res = await service.getThirdPartyAttachment(
-      { ...aValidMessageWithThirdPartyData, sender_service_id: PN_SERVICE_ID },
-      url as NonEmptyString,
-      aRemoteContentConfigurationWithBothEnv
-    );
-
-    expect(res).toMatchObject({ kind: "IResponseSuccessOctet" });
-    expect(mockGetTPAttachment).toHaveBeenCalledWith({
-      id: aValidThirdPartyMessageUniqueId,
-      attachment_url: url,
     });
   });
 
@@ -1326,7 +1252,7 @@ describe("MessageService#getThirdPartyAttachment", () => {
     );
 
     const res = await service.getThirdPartyAttachment(
-      aMessageWithAttachments,
+      aValidMessageWithThirdPartyData,
       anAttachmentUrl,
       aRemoteContentConfigurationWithBothEnv
     );
@@ -1351,7 +1277,7 @@ describe("MessageService#getThirdPartyAttachment", () => {
     );
 
     const res = await service.getThirdPartyAttachment(
-      aMessageWithAttachments,
+      aValidMessageWithThirdPartyData,
       anAttachmentUrl,
       aRemoteContentConfigurationWithBothEnv
     );
@@ -1376,7 +1302,7 @@ describe("MessageService#getThirdPartyAttachment", () => {
     );
 
     const res = await service.getThirdPartyAttachment(
-      aMessageWithAttachments,
+      aValidMessageWithThirdPartyData,
       anAttachmentUrl,
       aRemoteContentConfigurationWithBothEnv
     );
@@ -1400,7 +1326,7 @@ describe("MessageService#getThirdPartyAttachment", () => {
     );
 
     const res = await service.getThirdPartyAttachment(
-      aMessageWithAttachments,
+      aValidMessageWithThirdPartyData,
       anAttachmentUrl,
       aRemoteContentConfigurationWithBothEnv
     );

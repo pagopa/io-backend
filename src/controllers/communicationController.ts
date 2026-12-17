@@ -30,6 +30,7 @@ import * as TE from "fp-ts/TaskEither";
 import * as B from "fp-ts/boolean";
 import { pipe } from "fp-ts/lib/function";
 import * as t from "io-ts";
+import * as QueryString from "qs";
 import NewMessagesService from "src/services/newMessagesService";
 
 import { CreatedMessageWithContentAndAttachments } from "../../generated/communication/CreatedMessageWithContentAndAttachments";
@@ -57,14 +58,16 @@ export const withGetThirdPartyAttachmentParams = async <T>(
   req: express.Request,
   f: (id: Ulid, attachment_url: NonEmptyString) => Promise<T>
 ) =>
-  withValidatedOrValidationError(Ulid.decode(req.params.id), (id) => {
-    const queryStart = req.originalUrl.indexOf("?");
-    const query = queryStart < 0 ? "" : req.originalUrl.slice(queryStart);
-    return withValidatedOrValidationError(
-      NonEmptyString.decode(`${req.params.attachment_url}${query}`),
+  withValidatedOrValidationError(Ulid.decode(req.params.id), (id) =>
+    withValidatedOrValidationError(
+      pipe(
+        QueryString.stringify(req.query, { addQueryPrefix: true }),
+        (queryString) => `${req.params.attachment_url}${queryString}`,
+        NonEmptyString.decode
+      ),
       (attachment_url) => f(id, attachment_url)
-    );
-  });
+    )
+  );
 
 /**
  * Communication Messages Controller
