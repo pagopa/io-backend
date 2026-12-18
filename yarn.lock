@@ -1145,7 +1145,7 @@
     fp-ts "^2.10.5"
     io-ts "^2.2.16"
 
-"@pagopa/io-functions-commons@33.0.0":
+"@pagopa/io-functions-commons@^33.0.0":
   version "33.0.0"
   resolved "https://registry.yarnpkg.com/@pagopa/io-functions-commons/-/io-functions-commons-33.0.0.tgz#c26ea9c71dc4fff51751354241fd5523ccfab164"
   integrity sha512-SzaW113QYR2hrgzZ3e1s7gSlI3ZG7heZzESSWYDQY4/h58y+n0LTUmBUmmj7AaGatjxOuwnG3s3GRBqoZkiiHg==
