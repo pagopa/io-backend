@@ -19,7 +19,7 @@ paths:
           required: true
           description: The ID of an existing Service.
           schema:
-            type: string
+            $ref: "#/components/schemas/PathTraversalSafePathParam"
       requestBody:
         required: false
         content:
@@ -66,7 +66,7 @@ paths:
           required: true
           description: The ID of an existing Service.
           schema:
-            type: string
+            $ref: "#/components/schemas/PathTraversalSafePathParam"
       responses:
         "200":
           description: Service Preference found.
@@ -431,6 +431,8 @@ components:
         enum: [DOWNLOAD, DELETE]
       example: DOWNLOAD
   schemas:
+    PathTraversalSafePathParam:
+      $ref: "../node_modules/@pagopa/io-functions-commons/openapi/definitions_v3.yaml#/PathTraversalSafePathParam"
     AcceptedTosVersion:
       $ref: "https://raw.githubusercontent.com/pagopa/io-functions-commons/c258312149f075dd17c72905bb97cda2a730fd42/openapi/definitions_v3.yaml#/AcceptedTosVersion"
     AppVersion:

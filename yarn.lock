@@ -1145,14 +1145,13 @@
     fp-ts "^2.10.5"
     io-ts "^2.2.16"
 
-"@pagopa/io-functions-commons@^29.3.0":
-  version "29.3.0"
-  resolved "https://registry.yarnpkg.com/@pagopa/io-functions-commons/-/io-functions-commons-29.3.0.tgz#3b7c7d2ed5eb51cc1ea603a1a0908b01a28f7684"
-  integrity sha512-CLVPjQ72gTkJTfPFskciWDReeXNq+DKUj5Ya3I5hh8Qi10U4FRaZcdrh9UkpxFOWmNblD/9ZBQN4otszLKNpew==
+"@pagopa/io-functions-commons@^33.0.0":
+  version "33.0.0"
+  resolved "https://registry.yarnpkg.com/@pagopa/io-functions-commons/-/io-functions-commons-33.0.0.tgz#c26ea9c71dc4fff51751354241fd5523ccfab164"
+  integrity sha512-SzaW113QYR2hrgzZ3e1s7gSlI3ZG7heZzESSWYDQY4/h58y+n0LTUmBUmmj7AaGatjxOuwnG3s3GRBqoZkiiHg==
   dependencies:
     "@azure/cosmos" "^4.0.0"
     "@azure/data-tables" "^13.2.2"
-    "@pagopa/ts-commons" "^13.1.1"
     applicationinsights "^2.9.5"
     azure-storage "^2.10.5"
     cidr-matcher "^2.1.1"
@@ -1202,7 +1201,7 @@
     semver "^7.3.7"
     validator "^13.7.0"
 
-"@pagopa/ts-commons@^13.1.1", "@pagopa/ts-commons@^13.1.2":
+"@pagopa/ts-commons@^13.1.2":
   version "13.1.2"
   resolved "https://registry.yarnpkg.com/@pagopa/ts-commons/-/ts-commons-13.1.2.tgz#c98b0ae2d9700ab670edfcda5b1cd46f3b79b35d"
   integrity sha512-TAdqhbaTG5YPQIRyC5qs1qWYr/YPB1aPb1fEwCTOKVVmKZrguQxkAWqdkz6uDaKmKlkUKfOxsJTmMZu2/tpyfg==

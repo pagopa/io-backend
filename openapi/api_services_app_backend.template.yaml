@@ -445,6 +445,6 @@ components:
         - NATIONAL
         - LOCAL
     ServiceId:
-      $ref: "../node_modules/@pagopa/io-functions-commons/openapi/definitions.yaml#/ServiceId"
+      $ref: "../node_modules/@pagopa/io-functions-commons/openapi/definitions_v2.yaml#/ServiceId"
     ProblemJson:
-      $ref: "../node_modules/@pagopa/io-functions-commons/openapi/definitions.yaml#/ProblemJson"
+      $ref: "../node_modules/@pagopa/io-functions-commons/openapi/definitions_v2.yaml#/ProblemJson"

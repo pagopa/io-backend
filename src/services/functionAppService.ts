@@ -2,6 +2,7 @@
  * This service retrieves messages from the API system using an API client.
  */
 
+import { PathTraversalSafePathParam } from "@pagopa/io-functions-commons/dist/generated/definitions/v3/PathTraversalSafePathParam";
 import {
   IResponseErrorConflict,
   IResponseErrorInternal,
@@ -21,7 +22,6 @@ import * as E from "fp-ts/Either";
 import { UpsertServicePreference } from "generated/identity/UpsertServicePreference";
 import { APIClient } from "src/clients/api";
 
-import { PathTraversalSafePathParam } from "../../generated/backend/PathTraversalSafePathParam";
 import { ServicePreference } from "../../generated/identity/ServicePreference";
 import {
   ResponseErrorStatusNotDefinedInSpec,

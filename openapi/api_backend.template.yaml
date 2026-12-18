@@ -38,8 +38,6 @@ components:
         - $ref: '#/components/schemas/AssertionRefSha512'
         - $ref: '#/components/schemas/AssertionRefSha384'
         - $ref: '#/components/schemas/AssertionRefSha256'
-    PathTraversalSafePathParam:
-      $ref: "https://raw.githubusercontent.com/pagopa/io-functions-commons/c258312149f075dd17c72905bb97cda2a730fd42/openapi/definitions_v3.yaml#/PathTraversalSafePathParam"
     Timestamp:
       $ref: "https://raw.githubusercontent.com/pagopa/io-functions-commons/c258312149f075dd17c72905bb97cda2a730fd42/openapi/definitions_v3.yaml#/Timestamp"
     SessionInfo:
