@@ -19,7 +19,7 @@ paths:
           required: true
           description: The ID of an existing Service.
           schema:
-            type: string
+            $ref: '#/components/schemas/PathTraversalSafePathParam'
       requestBody:
         required: false
         content:
@@ -68,7 +68,7 @@ paths:
           required: true
           description: The ID of an existing Service.
           schema:
-            type: string
+            $ref: '#/components/schemas/PathTraversalSafePathParam'
       responses:
         '200':
           description: Service Preference found.
@@ -444,6 +444,13 @@ components:
           - DELETE
       example: DOWNLOAD
   schemas:
+    PathTraversalSafePathParam:
+      description: >-
+        A non-empty URL path segment containing only ASCII letters, digits,
+        underscores, hyphens, equals signs, at signs, plus signs, and
+        non-consecutive dots. A dot alone is not allowed.
+      type: string
+      pattern: ^(?![.]$)(?!.*[.][.])[0-9a-zA-Z_.=@+-]+$
     AcceptedTosVersion:
       type: number
       minimum: 1

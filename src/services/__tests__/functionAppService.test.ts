@@ -10,7 +10,7 @@ import FunctionsAppService from "../functionAppService";
 import mockRes from "../../__mocks__/response";
 import { ProblemJson } from "@pagopa/ts-commons/lib/responses";
 import { NonNegativeInteger } from "@pagopa/ts-commons/lib/numbers";
-import { PathTraversalSafePathParam } from "../../../generated/backend/PathTraversalSafePathParam";
+import { PathTraversalSafePathParam } from "@pagopa/io-functions-commons/dist/generated/definitions/v3/PathTraversalSafePathParam";
 import { ServiceId } from "../../../generated/io-profile/ServiceId";
 import { UpsertServicePreference } from "../../../generated/io-profile/UpsertServicePreference";
 

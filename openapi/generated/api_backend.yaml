@@ -36,12 +36,6 @@ components:
         - $ref: '#/components/schemas/AssertionRefSha512'
         - $ref: '#/components/schemas/AssertionRefSha384'
         - $ref: '#/components/schemas/AssertionRefSha256'
-    PathTraversalSafePathParam:
-      description: >-
-        A non empty string that is safe to be used in an url parameter to avoid
-        path traversal attacks
-      type: string
-      pattern: ^[0-9a-zA-Z\-\._\/+]+$
     Timestamp:
       type: string
       format: UTCISODateFromString

@@ -13,7 +13,7 @@ import {
 } from "@pagopa/ts-commons/lib/responses";
 import * as express from "express";
 
-import { PathTraversalSafePathParam } from "../../generated/backend/PathTraversalSafePathParam";
+import { PathTraversalSafePathParam } from "@pagopa/io-functions-commons/dist/generated/definitions/v3/PathTraversalSafePathParam";
 import { ServicePreference } from "../../generated/identity/ServicePreference";
 import { UpsertServicePreference } from "../../generated/identity/UpsertServicePreference";
 import { withUserFromRequest } from "../../src/types/user";

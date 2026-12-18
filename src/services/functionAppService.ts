@@ -21,7 +21,7 @@ import * as E from "fp-ts/Either";
 import { UpsertServicePreference } from "generated/identity/UpsertServicePreference";
 import { APIClient } from "src/clients/api";
 
-import { PathTraversalSafePathParam } from "../../generated/backend/PathTraversalSafePathParam";
+import { PathTraversalSafePathParam } from "@pagopa/io-functions-commons/dist/generated/definitions/v3/PathTraversalSafePathParam";
 import { ServicePreference } from "../../generated/identity/ServicePreference";
 import {
   ResponseErrorStatusNotDefinedInSpec,
